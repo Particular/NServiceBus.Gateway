@@ -2,21 +2,23 @@ namespace NServiceBus.Gateway.Channels
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     class ChannelSenderFactory
     {
-        public ChannelSenderFactory(Type senderType)
+        public ChannelSenderFactory([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type senderType)
         {
             RegisterSender(senderType);
         }
 
         public IChannelSender GetSender(string channelType)
         {
-            return Activator.CreateInstance(senders[channelType.ToLower()]) as IChannelSender;
+            var storedSender = senders[channelType];
+            return Activator.CreateInstance(storedSender.Type) as IChannelSender;
         }
 
-        void RegisterSender(Type sender)
+        void RegisterSender([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type sender)
         {
             var channelTypes =
                 sender.GetCustomAttributes(true).OfType<ChannelTypeAttribute>().ToList();
@@ -30,11 +32,14 @@ namespace NServiceBus.Gateway.Channels
             }
         }
 
-        void RegisterSender(Type sender, string type)
+        void RegisterSender([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type sender, string type)
         {
-            senders.Add(type.ToLower(), sender);
+            senders.Add(type, new(sender));
         }
 
-        readonly Dictionary<string, Type> senders = [];
+        readonly Dictionary<string, StoredSender> senders = new(StringComparer.OrdinalIgnoreCase);
+
+        record StoredSender([property: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type Type);
+
     }
 }

@@ -2,21 +2,23 @@ namespace NServiceBus.Gateway.Channels
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     class ChannelReceiverFactory
     {
-        public ChannelReceiverFactory(Type receiverType)
+        public ChannelReceiverFactory([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type receiverType)
         {
             RegisterReceiver(receiverType);
         }
 
         public IChannelReceiver GetReceiver(string channelType)
         {
-            return Activator.CreateInstance(receivers[channelType.ToLower()]) as IChannelReceiver;
+            var storedReceiver = receivers[channelType];
+            return Activator.CreateInstance(storedReceiver.Type) as IChannelReceiver;
         }
 
-        void RegisterReceiver(Type receiver)
+        void RegisterReceiver([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type receiver)
         {
             var channelTypes =
                 receiver.GetCustomAttributes(true).OfType<ChannelTypeAttribute>().ToList();
@@ -30,11 +32,13 @@ namespace NServiceBus.Gateway.Channels
             }
         }
 
-        void RegisterReceiver(Type receiver, string type)
+        void RegisterReceiver([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type receiver, string type)
         {
-            receivers.Add(type.ToLower(), receiver);
+            receivers.Add(type, new(receiver));
         }
 
-        readonly Dictionary<string, Type> receivers = [];
+        readonly Dictionary<string, StoredReceiver> receivers = new(StringComparer.OrdinalIgnoreCase);
+
+        record StoredReceiver([property: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type Type);
     }
 }
