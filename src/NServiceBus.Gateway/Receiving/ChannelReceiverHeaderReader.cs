@@ -2,7 +2,6 @@ namespace NServiceBus.Gateway.Receiving
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using Channels.Http;
     using HeaderManagement;
     using Sending;
@@ -70,7 +69,7 @@ namespace NServiceBus.Gateway.Receiving
             }
             if (!Enum.TryParse(callTypeString, out CallType callType))
             {
-                throw new ChannelException(400, $"Invalid CallType '{callTypeString}'. CallTypes supported '{string.Join(", ", Enum.GetValues(typeof(CallType)).Cast<CallType>())}'");
+                throw new ChannelException(400, $"Invalid CallType '{callTypeString}'. CallTypes supported '{string.Join(", ", Enum.GetValues<CallType>())}'");
             }
             return callType;
         }
