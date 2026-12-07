@@ -8,4 +8,5 @@
   <Project Path="NServiceBus.Gateway.PersistenceTests/NServiceBus.Gateway.PersistenceTests.csproj" />
   <Project Path="NServiceBus.Gateway.Tests/NServiceBus.Gateway.Tests.csproj" />
   <Project Path="NServiceBus.Gateway/NServiceBus.Gateway.csproj" />
+  <Project Path="TrimmedEndpoint/TrimmedEndpoint.csproj" />
 </Solution>
