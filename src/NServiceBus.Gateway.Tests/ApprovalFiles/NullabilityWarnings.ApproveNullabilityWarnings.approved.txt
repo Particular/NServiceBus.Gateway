@@ -1,0 +1,109 @@
+The following nullable warnings are present in NServiceBus.Gateway.csproj.
+Changes that make this list longer should not be approved.
+-----
+
+src/NServiceBus.Gateway/Channels/Channel.cs
+  CS8618: Non-nullable property 'Address' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'Type' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8765: Nullability of type of parameter 'obj' doesn't match overridden member (possibly because of nullability attributes).
+  CS8767: Nullability of reference types in type of parameter 'other' of 'bool Channel.Equals(Channel other)' doesn't match implicitly implemented member 'bool IEquatable<Channel>.Equals(Channel? other)' (possibly because of nullability attributes).
+
+src/NServiceBus.Gateway/Channels/ChannelReceiverFactory.cs
+  CS8603: Possible null reference return.
+
+src/NServiceBus.Gateway/Channels/ChannelSenderFactory.cs
+  CS8603: Possible null reference return.
+
+src/NServiceBus.Gateway/Channels/DataReceivedOnChannelArgs.cs
+  CS8618: Non-nullable property 'Data' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'Headers' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+
+src/NServiceBus.Gateway/Channels/Http/HttpChannelReceiver.cs
+  CS8601: Possible null reference assignment.
+  CS8604: Possible null reference argument for parameter 's' in 'byte[] Encoding.GetBytes(string s)'.
+  CS8604: Possible null reference argument for parameter 'value' in 'void Dictionary<string, string>.Add(string key, string value)'.
+  CS8618: Non-nullable field 'concurrencyLimiter' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable.
+  CS8618: Non-nullable field 'dataReceivedHandler' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable.
+  CS8618: Non-nullable field 'listener' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable.
+  CS8618: Non-nullable field 'messageProcessingCancellationTokenSource' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable.
+  CS8618: Non-nullable field 'messageReceivingCancellationTokenSource' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable.
+  CS8618: Non-nullable field 'messageReceivingTask' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable.
+
+src/NServiceBus.Gateway/Gateway.cs
+  CS8604: Possible null reference argument for parameter 'claimCheck' in 'GatewayReceiverStartupTask.GatewayReceiverStartupTask(IManageReceiveChannels channelManager, Func<string, IChannelReceiver> channelReceiverFactory, EndpointRouter endpointRouter, IMessageDispatcher dispatcher, IGatewayDeduplicationStorage deduplicationStorage, IClaimCheck claimCheck, string replyToAddress, TransportTransactionMode transportTransactionMode)'.
+  CS8604: Possible null reference argument for parameter 'claimCheck' in 'SingleCallChannelForwarder Gateway.CreateForwarder(Func<string, IChannelSender> channelSenderFactory, IClaimCheck claimCheck)'.
+
+src/NServiceBus.Gateway/GatewayExtensions.cs
+  CS8600: Converting null literal or possible null value to non-nullable type.
+
+src/NServiceBus.Gateway/HeaderManagement/ClaimCheckHeaderManager.cs
+  CS8600: Converting null literal or possible null value to non-nullable type.
+
+src/NServiceBus.Gateway/HeaderManagement/GatewayIncomingBehavior.cs
+  CS8600: Converting null literal or possible null value to non-nullable type.
+  CS8601: Possible null reference assignment.
+  CS8618: Non-nullable property 'HttpFrom' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'OriginatingSite' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'ReplyToAddress' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+
+src/NServiceBus.Gateway/HeaderManagement/GatewayOutgoingBehavior.cs
+  CS8600: Converting null literal or possible null value to non-nullable type.
+  CS8602: Dereference of a possibly null reference.
+
+src/NServiceBus.Gateway/NonDurableStorage/NonDurableDeduplicationSession.cs
+  CS8602: Dereference of a possibly null reference.
+
+src/NServiceBus.Gateway/Notifications/MessageReceivedOnChannelArgs.cs
+  CS8618: Non-nullable property 'FromChannel' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'Headers' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'Id' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'ToChannel' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+
+src/NServiceBus.Gateway/Receiving/ChannelReceiverHeaderReader.cs
+  CS8600: Converting null literal or possible null value to non-nullable type.
+  CS8603: Possible null reference return.
+
+src/NServiceBus.Gateway/Receiving/ConfigurationBasedChannelManager.cs
+  CS8604: Possible null reference argument for parameter 'left' in 'bool Channel.operator ==(Channel left, Channel right)'.
+  CS8625: Cannot convert null literal to non-nullable reference type.
+
+src/NServiceBus.Gateway/Receiving/SingleCallChannelReceiver.cs
+  CS8603: Possible null reference return.
+  CS8618: Non-nullable field 'channelReceiver' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable.
+  CS8618: Non-nullable field 'messageReceivedHandler' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable.
+
+src/NServiceBus.Gateway/Routing/Endpoints/EndpointRouter.cs
+  CS8618: Non-nullable property 'MainInputAddress' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+
+src/NServiceBus.Gateway/Routing/RouteToGatewayBehavior.cs
+  CS8600: Converting null literal or possible null value to non-nullable type.
+  CS8601: Possible null reference assignment.
+
+src/NServiceBus.Gateway/Routing/Site.cs
+  CS8618: Non-nullable property 'Channel' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'Key' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+
+src/NServiceBus.Gateway/Routing/Sites/KeyPrefixConventionSiteRouter.cs
+  CS8600: Converting null literal or possible null value to non-nullable type.
+
+src/NServiceBus.Gateway/Routing/Sites/OriginatingSiteHeaderRouter.cs
+  CS8600: Converting null literal or possible null value to non-nullable type.
+
+src/NServiceBus.Gateway/SendOptionsExtensions.cs
+  CS8600: Converting null literal or possible null value to non-nullable type.
+
+src/NServiceBus.Gateway/Sending/CallInfo.cs
+  CS8618: Non-nullable property 'ClientId' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'Data' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'Headers' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'Md5' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+
+src/NServiceBus.Gateway/Sending/SingleCallChannelForwarder.cs
+  CS8600: Converting null literal or possible null value to non-nullable type.
+  CS8601: Possible null reference assignment.
+
+src/NServiceBus.Gateway/Settings/GatewaySettings.cs
+  CS8619: Nullability of reference types in value of type '(string?, string?)' doesn't match target type '(string type, string address)'.
+
+src/NServiceBus.Gateway/Utils/Hasher.cs
+  CS8603: Possible null reference return.
