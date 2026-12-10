@@ -1,3 +1,0 @@
-The following trimming warnings are present in NServiceBus.Gateway.csproj.
-Changes that make this list longer should not be approved.
------
