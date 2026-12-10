@@ -1,7 +1,3 @@
 The following trimming warnings are present in NServiceBus.Gateway.csproj.
 Changes that make this list longer should not be approved.
 -----
-
-src/NServiceBus.Gateway/MessageHandlerContextExtensions.cs
-  IL2026: Using member 'NServiceBus.IMessageSession.Send(Object, SendOptions, CancellationToken)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. When trimming is enabled, routing a message using its runtime type cannot be statically analyzed by the trimmer. Use the generic overload or, when the message type is not known at compile time, the overload accepting an explicit Type.
-  IL2026: Using member 'NServiceBus.IPipelineContext.Send(Object, SendOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. When trimming is enabled, routing a message using its runtime type cannot be statically analyzed by the trimmer. Use the generic overload or, when the message type is not known at compile time, the overload accepting an explicit Type.
