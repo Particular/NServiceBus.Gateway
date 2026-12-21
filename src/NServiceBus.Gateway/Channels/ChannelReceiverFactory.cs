@@ -39,6 +39,6 @@ namespace NServiceBus.Gateway.Channels
 
         readonly Dictionary<string, StoredReceiver> receivers = new(StringComparer.OrdinalIgnoreCase);
 
-        record StoredReceiver([property: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type Type);
+        record StoredReceiver([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)][property: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type Type);
     }
 }

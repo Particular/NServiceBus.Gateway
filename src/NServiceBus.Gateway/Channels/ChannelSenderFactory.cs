@@ -39,7 +39,7 @@ namespace NServiceBus.Gateway.Channels
 
         readonly Dictionary<string, StoredSender> senders = new(StringComparer.OrdinalIgnoreCase);
 
-        record StoredSender([property: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type Type);
+        record StoredSender([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)][property: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type Type);
 
     }
 }
