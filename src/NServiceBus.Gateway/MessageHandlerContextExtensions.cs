@@ -54,11 +54,12 @@ namespace NServiceBus
         /// <param name="message">The message to send. Must be assignable to <paramref name="messageType" />.</param>
         /// <param name="messageType">The declared logical message type. It can differ from the runtime type of <paramref name="message" /> as long as the instance is assignable to it.</param>
         /// <returns></returns>
-        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = DefaultInterfaceTrimmingSuppressionJustification)]
         public static Task SendToSites(this IMessageHandlerContext context, IEnumerable<string> siteKeys, object message, [DynamicallyAccessedMembers(MessageMemberAccess)] Type messageType)
         {
             Validate(message, messageType);
-            return SendToSites(context, siteKeys, message);
+            var options = new SendOptions();
+            options.RouteToSites(siteKeys.ToArray());
+            return context.Send(message, messageType, options);
         }
 
         /// <summary>
@@ -100,15 +101,15 @@ namespace NServiceBus
         /// <param name="message">The message to send. Must be assignable to <paramref name="messageType" />.</param>
         /// <param name="messageType">The declared logical message type. It can differ from the runtime type of <paramref name="message" /> as long as the instance is assignable to it.</param>
         /// <param name="cancellationToken">A <see cref="CancellationToken" /></param>
-        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = DefaultInterfaceTrimmingSuppressionJustification)]
         public static Task SendToSites(this IMessageSession context, IEnumerable<string> siteKeys, object message, [DynamicallyAccessedMembers(MessageMemberAccess)] Type messageType, CancellationToken cancellationToken = default)
         {
             Validate(message, messageType);
-            return SendToSites(context, siteKeys, message, cancellationToken);
+            var options = new SendOptions();
+            options.RouteToSites(siteKeys.ToArray());
+            return context.Send(message, messageType, options, cancellationToken);
         }
 
         const string RuntimeTypeRoutingTrimmingMessage = "When trimming is enabled, routing a message using its runtime type cannot be statically analyzed by the trimmer. Use the generic overload or, when the message type is not known at compile time, the overload accepting an explicit Type.";
-        const string DefaultInterfaceTrimmingSuppressionJustification = "The default interface implementation preserves compatibility with third-party implementations. Built-in implementations override this method and preserve the declared message type.";
 
         const DynamicallyAccessedMemberTypes MessageMemberAccess = DynamicallyAccessedMemberTypes.PublicConstructors
                                                                           | DynamicallyAccessedMemberTypes.NonPublicConstructors
