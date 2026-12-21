@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using NServiceBus.Features;
+using NServiceBus.Gateway;
 using NServiceBus.Installation;
 using NServiceBus.MessageMutator;
 using NServiceBus.Pipeline;
@@ -44,6 +45,12 @@ configuration.AddHandler<MyHandler>();
 configuration.RegisterMessageMutator(new ReplacesIncomingMessageInstance());
 configuration.RegisterMessageMutator(new ReplacesOutgoingMessage());
 configuration.AddSaga<OrderSaga>();
+// The site points at this endpoint's own receive channel, so site messages and replies travel through the gateway over HTTP.
+var gateway = configuration.Gateway(new NonDurableDeduplicationConfiguration());
+gateway.AddReceiveChannel(GatewayRequestHandler.ChannelAddress);
+gateway.AddSite(GatewayRequestHandler.SiteKey, GatewayRequestHandler.ChannelAddress);
+configuration.AddHandler<GatewayRequestHandler>();
+configuration.AddHandler<GatewayResultHandler>();
 
 var endpoint = await Endpoint.Start(configuration);
 IMessageSession session = endpoint;
@@ -59,6 +66,11 @@ await WaitFor(() => OrderSaga.Started && OrderSaga.TimedOut);
 // Saga handle path (correlated via OrderId).
 await session.SendLocal<HandleOrderCommand>(new HandleOrderCommand { OrderId = "order-1" });
 await WaitFor(() => OrderSaga.Handled);
+
+// Gateway: session send with an explicit message type, then a handler send with the generic overload and a reply.
+object gatewayRequest = new GatewayRequest();
+await session.SendToSites([GatewayRequestHandler.SiteKey], gatewayRequest, typeof(GatewayRequest));
+await WaitFor(() => GatewayRequestHandler.ReceivedViaGateway && GatewayResultHandler.NotificationReceivedViaGateway && GatewayResultHandler.ResponseReceivedViaGateway);
 
 // Outgoing-only AddMessageType path: routing to a non-existent queue exercises metadata + serialization only.
 await session.Send<OutgoingCommand>("NonExistentQueue", new OutgoingCommand { SomeValue = "outgoing" });
@@ -131,6 +143,13 @@ if (!ReplacesIncomingMessageInstance.Replaced || !MyHandler.ReceivedReplacedInst
     return 6;
 }
 
+if (!GatewayRequestHandler.ReceivedViaGateway || !GatewayResultHandler.NotificationReceivedViaGateway || !GatewayResultHandler.ResponseReceivedViaGateway)
+{
+    Console.Error.WriteLine($"GatewayRequest={GatewayRequestHandler.ReceivedViaGateway} GatewayNotification={GatewayResultHandler.NotificationReceivedViaGateway} GatewayResponse={GatewayResultHandler.ResponseReceivedViaGateway}");
+    return 7;
+}
+
+Console.WriteLine("GATEWAY-SUCCESS");
 Console.WriteLine("TRIM-VALIDATION-SUCCESS");
 return 0;
 
@@ -165,6 +184,40 @@ public class MyHandler : IHandleMessages<MyCommand>
     {
         Invoked = true;
         ReceivedReplacedInstance = message.SomeValue == "replaced";
+        return Task.CompletedTask;
+    }
+}
+
+[Handler]
+public class GatewayRequestHandler : IHandleMessages<GatewayRequest>
+{
+    public const string SiteKey = "Loopback";
+    public const string ChannelAddress = "http://localhost:25893/TrimmedEndpoint/";
+    public static bool ReceivedViaGateway;
+
+    public async Task Handle(GatewayRequest message, IMessageHandlerContext context)
+    {
+        ReceivedViaGateway = context.MessageHeaders.ContainsKey(Headers.OriginatingSite);
+        await context.SendToSites<GatewayNotification>([SiteKey], new GatewayNotification());
+        await context.Reply<GatewayResponse>(new GatewayResponse());
+    }
+}
+
+[Handler]
+public class GatewayResultHandler : IHandleMessages<GatewayNotification>, IHandleMessages<GatewayResponse>
+{
+    public static bool NotificationReceivedViaGateway;
+    public static bool ResponseReceivedViaGateway;
+
+    public Task Handle(GatewayNotification message, IMessageHandlerContext context)
+    {
+        NotificationReceivedViaGateway = context.MessageHeaders.ContainsKey(Headers.OriginatingSite);
+        return Task.CompletedTask;
+    }
+
+    public Task Handle(GatewayResponse message, IMessageHandlerContext context)
+    {
+        ResponseReceivedViaGateway = context.MessageHeaders.ContainsKey(Headers.OriginatingSite);
         return Task.CompletedTask;
     }
 }
@@ -269,6 +322,12 @@ public class UnregisteredMessage : ICommand
     public string SomeValue { get; set; } = string.Empty;
 }
 
+public class GatewayRequest : IMessage;
+
+public class GatewayNotification : IMessage;
+
+public class GatewayResponse : IMessage;
+
 public class UnobtrusiveCommand
 {
     public string SomeValue { get; set; } = string.Empty;
@@ -323,6 +382,9 @@ public sealed class TrimmedScenarioDiagnostics
 [JsonSerializable(typeof(StartOrderCommand))]
 [JsonSerializable(typeof(HandleOrderCommand))]
 [JsonSerializable(typeof(OrderTimeout))]
+[JsonSerializable(typeof(GatewayRequest))]
+[JsonSerializable(typeof(GatewayNotification))]
+[JsonSerializable(typeof(GatewayResponse))]
 public partial class TrimmedEndpointJsonContext : JsonSerializerContext
 {
 }
